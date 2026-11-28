@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="card auth">
+  <div class="brand">Expense<span>AI</span></div>
+  <h1>Create your account</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" maxlength="100" value="{{ request.form.name }}" required autofocus></label>
+    <label>Email <input type="email" name="email" maxlength="150" value="{{ request.form.email }}" required></label>
+    <label>Password (8 or more characters) <input type="password" name="password" minlength="8" maxlength="72" required></label>
+    <label>Confirm password <input type="password" name="confirm_password" minlength="8" maxlength="72" required></label>
+    <button class="button">Register</button>
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

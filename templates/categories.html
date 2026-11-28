@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<form method="post" class="card inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" maxlength="60" required></label>
+  <label>Type <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+  <button class="button">Add category</button>
+</form>
+<section class="grid two">
+  {% for kind in ['expense', 'income'] %}
+  <div class="card">
+    <h2>{{ kind|title }}</h2>
+    {% for c in categories if c.type == kind %}
+    <div class="row"><span>{{ c.name }}</span>
+      <form method="post" action="{{ url_for('transactions.delete_category', category_id=c.id) }}" onsubmit="return confirm('Delete this category?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link bad">Delete</button>
+      </form></div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

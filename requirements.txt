@@ -1,0 +1,8 @@
+Flask
+Flask-Login
+Flask-Bcrypt
+python-dotenv
+pandas
+numpy
+scikit-learn
+matplotlib

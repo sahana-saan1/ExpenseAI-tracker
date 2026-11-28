@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Recurring{% endblock %}
+{% block content %}
+<h1>Recurring transactions</h1>
+<p class="muted">Due entries are added to your transactions automatically when you open the site.</p>
+<form method="post" class="card inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Description <input name="description" maxlength="200" placeholder="Room rent" required></label>
+  <label>Category <select name="category_id">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }} ({{ c.type }})</option>{% endfor %}</select></label>
+  <label>Amount (₹) <input type="number" name="amount" step="0.01" min="0.01" required></label>
+  <label>Repeats <select name="frequency">{% for f in frequencies %}<option value="{{ f }}" {% if f == 'monthly' %}selected{% endif %}>{{ f|title }}</option>{% endfor %}</select></label>
+  <label>Starts on <input type="date" name="start_date" value="{{ today.isoformat() }}" required></label>
+  <label>Payment method <select name="payment_method">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select></label>
+  <button class="button">Save</button>
+</form>
+<div class="card table">
+  <table>
+    <thead><tr><th>Description</th><th>Category</th><th>Repeats</th><th>Next date</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in items %}
+      <tr>
+        <td>{{ r.description }}</td><td>{{ r.category.name }}</td><td>{{ r.frequency|title }}</td>
+        <td>{{ r.next_date.strftime('%d %b %Y') if r.active else 'Paused' }}</td>
+        <td class="num {{ 'good' if r.type == 'income' else 'bad' }}">{{ r.amount|money }}</td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('recurring.toggle', item_id=r.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">{{ 'Pause' if r.active else 'Resume' }}</button></form>
+          <form method="post" action="{{ url_for('recurring.delete', item_id=r.id) }}" onsubmit="return confirm('Delete this entry?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link bad">Delete</button></form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No recurring transactions yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

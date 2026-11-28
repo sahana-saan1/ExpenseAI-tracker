@@ -1,0 +1,14 @@
+{% macro stats(summary) %}
+<section class="grid stats">
+  <div class="card"><span>Income this month</span><strong class="good">{{ summary.income|money }}</strong></div>
+  <div class="card"><span>Expenses this month</span><strong class="bad">{{ summary.expense|money }}</strong></div>
+  <div class="card"><span>Savings this month</span><strong>{{ summary.savings|money }}</strong>
+    {% if summary.savings_rate is not none %}<small>{{ summary.savings_rate }}% of income</small>{% endif %}</div>
+  <div class="card"><span>Overall balance</span><strong>{{ summary.balance|money }}</strong></div>
+</section>
+{% endmacro %}
+
+{% macro bar(percent) %}
+<div class="bar"><div class="{{ 'over' if percent > 100 else 'warn' if percent >= 80 else '' }}"
+     style="width: {{ [percent, 100]|min }}%"></div></div>
+{% endmacro %}

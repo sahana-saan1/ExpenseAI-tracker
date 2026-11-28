@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Transactions</h1>
+  <a class="button" href="{{ url_for('transactions.add') }}">+ Add transaction</a>
+</div>
+<form method="get" class="card inline">
+  <label>Search <input name="q" value="{{ search }}" placeholder="Description"></label>
+  <label>Type
+    <select name="type"><option value="">All</option>
+      {% for value in ['expense', 'income'] %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}
+    </select></label>
+  <label>Category
+    <select name="category_id"><option value="">All</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if category_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.type }})</option>{% endfor %}
+    </select></label>
+  <button class="button">Filter</button>
+</form>
+<div class="card table">
+  <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Method</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for t in page.items %}
+      <tr>
+        <td>{{ t.date.strftime('%d %b %Y') }}</td>
+        <td>{{ t.description or '—' }}</td>
+        <td>{{ t.category.name }}</td>
+        <td>{{ t.payment_method }}</td>
+        <td class="num {{ 'good' if t.type == 'income' else 'bad' }}">{{ '+' if t.type == 'income' else '-' }}{{ t.amount|money }}</td>
+        <td class="actions">
+          <a href="{{ url_for('transactions.edit', transaction_id=t.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('transactions.delete', transaction_id=t.id) }}" onsubmit="return confirm('Delete this transaction?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="link bad">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No transactions found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.pages > 1 %}
+<div class="pager">
+  {% if page.has_prev %}<a href="{{ url_for('transactions.index', page=page.prev_num, type=kind, category_id=category_id, q=search) }}">← Newer</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages }}</span>
+  {% if page.has_next %}<a href="{{ url_for('transactions.index', page=page.next_num, type=kind, category_id=category_id, q=search) }}">Older →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

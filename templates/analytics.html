@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import stats %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1>Analytics</h1>
+{{ stats(summary) }}
+<section class="grid two">
+  <div class="card"><h2>Last 6 months</h2>
+    {% if trend %}<img src="data:image/png;base64,{{ trend }}" alt="Income and expenses for the last 6 months">
+    {% else %}<p class="muted">No data yet.</p>{% endif %}</div>
+  <div class="card"><h2>This month by category</h2>
+    {% if categories %}<img src="data:image/png;base64,{{ categories }}" alt="This month's expenses by category">
+    {% else %}<p class="muted">No expenses this month.</p>{% endif %}</div>
+</section>
+<section class="card"><h2>Insights and recommendations</h2>
+  <ul class="insights">{% for tip in insights %}<li>{{ tip }}</li>{% endfor %}</ul></section>
+<section class="card table"><h2>Unusual transactions</h2>
+  <p class="muted">Found with an Isolation Forest model. Needs at least 10 expenses.</p>
+  <table>
+    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th>Compared with usual</th></tr></thead>
+    <tbody>
+    {% for u in unusual %}
+      <tr><td>{{ u.date.strftime('%d %b %Y') }}</td><td>{{ u.category }}</td><td>{{ u.description or '—' }}</td>
+        <td class="num bad">{{ u.amount|money }}</td><td>{{ u.ratio }}× the typical {{ u.typical|money }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">Nothing unusual detected.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

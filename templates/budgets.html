@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import bar %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>Monthly budgets</h1><p class="muted">{{ month.strftime('%B %Y') }}</p></div>
+  <form method="get" class="filter">
+    <input type="month" name="month" value="{{ month.strftime('%Y-%m') }}" aria-label="Month">
+    <button class="button ghost">Show</button>
+  </form>
+</div>
+<form method="post" class="card inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="month" value="{{ month.strftime('%Y-%m') }}">
+  <label>Category <select name="category_id">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+  <label>Limit (₹) <input type="number" name="amount" step="0.01" min="0.01" required></label>
+  <button class="button">Save budget</button>
+</form>
+<section class="grid two">
+  {% for b in budgets %}
+  <div class="card">
+    <h2>{{ b.category }}</h2>
+    <div class="row"><span>Spent {{ b.spent|money }} of {{ b.limit|money }}</span><span>{{ b.percent }}%</span></div>
+    {{ bar(b.percent) }}
+    <p class="{{ 'bad' if b.remaining < 0 else 'muted' }}">
+      {% if b.remaining < 0 %}Over by {{ (-b.remaining)|money }}{% else %}{{ b.remaining|money }} left{% endif %}</p>
+    <form method="post" action="{{ url_for('budgets.delete', budget_id=b.id) }}" onsubmit="return confirm('Delete this budget?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link bad">Delete</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="muted">No budgets set for this month.</p>
+  {% endfor %}
+</section>
+{% endblock %}
